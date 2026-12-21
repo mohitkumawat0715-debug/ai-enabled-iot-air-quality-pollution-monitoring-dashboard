@@ -1,0 +1,1677 @@
+[
+  {
+    "id": "flow-aq-main",
+    "type": "tab",
+    "label": "Jaipur Multi-Node AQI Dashboard",
+    "disabled": false,
+    "info": "Multi-node expansion copy of flows.json supporting AQ-001..AQ-005+, Worldmap Jaipur pins, Node Selector, and PM2.5 Comparison Panel."
+  },
+  {
+    "id": "cfg-tls",
+    "type": "tls-config",
+    "name": "MQTT TLS 1.2+ Root CA",
+    "cert": "",
+    "key": "",
+    "ca": "/mosquitto/certs/ca.crt",
+    "certname": "",
+    "keyname": "",
+    "caname": "ca.crt",
+    "servername": "",
+    "verifyservercert": true,
+    "alpnprotocol": ""
+  },
+  {
+    "id": "cfg-mqtt",
+    "type": "mqtt-broker",
+    "name": "AQ MQTT Broker (TLS 8883)",
+    "broker": "${MQTT_BROKER_HOST}",
+    "port": "8883",
+    "tls": "cfg-tls",
+    "clientid": "nodered-aq-dashboard",
+    "autoConnect": true,
+    "usetls": true,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "1",
+    "birthRetain": "false",
+    "birthPayload": "",
+    "closeTopic": "",
+    "closeQos": "1",
+    "closeRetain": "false",
+    "closePayload": "",
+    "willTopic": "",
+    "willQos": "1",
+    "willRetain": "false",
+    "willPayload": ""
+  },
+  {
+    "id": "ui-base",
+    "type": "ui_base",
+    "theme": {
+      "name": "theme-dark",
+      "lightTheme": {
+        "default": "#0094CE",
+        "baseColor": "#0094CE",
+        "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif"
+      },
+      "darkTheme": {
+        "default": "#097479",
+        "baseColor": "#0ea5e9",
+        "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif"
+      },
+      "customTheme": {
+        "name": "Untitled Theme 1",
+        "default": "#4B7930",
+        "baseColor": "#4B7930",
+        "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif"
+      },
+      "themeState": {
+        "base-color": {
+          "default": "#0ea5e9",
+          "value": "#0ea5e9",
+          "edited": true
+        },
+        "page-titlebar-backgroundColor": {
+          "value": "#0f172a",
+          "edited": true
+        },
+        "page-backgroundColor": {
+          "value": "#0b1120",
+          "edited": true
+        },
+        "page-sidebar-backgroundColor": {
+          "value": "#111827",
+          "edited": true
+        },
+        "group-textColor": {
+          "value": "#e2e8f0",
+          "edited": true
+        },
+        "group-borderColor": {
+          "value": "#1e293b",
+          "edited": true
+        },
+        "group-backgroundColor": {
+          "value": "#111827",
+          "edited": true
+        },
+        "widget-textColor": {
+          "value": "#f8fafc",
+          "edited": true
+        },
+        "widget-backgroundColor": {
+          "value": "#0ea5e9",
+          "edited": true
+        },
+        "widget-borderColor": {
+          "value": "#1e293b",
+          "edited": true
+        }
+      }
+    },
+    "site": {
+      "name": "IoT Air Quality & Pollution Monitor",
+      "hideToolbar": "false",
+      "allowSwipe": "false",
+      "lockMenu": "false",
+      "allowTempTheme": "true",
+      "dateFormat": "DD/MM/YYYY",
+      "sizes": {
+        "sx": 48,
+        "sy": 48,
+        "gx": 6,
+        "gy": 6,
+        "cx": 6,
+        "cy": 6,
+        "px": 0,
+        "py": 0
+      }
+    }
+  },
+  {
+    "id": "tab-live",
+    "type": "ui_tab",
+    "name": "LIVE OVERVIEW",
+    "icon": "dashboard",
+    "order": 1,
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "tab-charts",
+    "type": "ui_tab",
+    "name": "CHARTS & HISTORY",
+    "icon": "show_chart",
+    "order": 2,
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "tab-alerts",
+    "type": "ui_tab",
+    "name": "ALERTS & CONTROL",
+    "icon": "notifications_active",
+    "order": 3,
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "grp-aqi",
+    "type": "ui_group",
+    "name": "CPCB Air Quality Index",
+    "tab": "tab-live",
+    "order": 1,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "grp-status",
+    "type": "ui_group",
+    "name": "Station Status & Metadata",
+    "tab": "tab-live",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "grp-sensors",
+    "type": "ui_group",
+    "name": "Live Sensor Readings",
+    "tab": "tab-live",
+    "order": 3,
+    "disp": true,
+    "width": "12",
+    "collapse": false
+  },
+  {
+    "id": "grp-pm-chart",
+    "type": "ui_group",
+    "name": "PM2.5 & PM10 History (1h / 24h)",
+    "tab": "tab-charts",
+    "order": 1,
+    "disp": true,
+    "width": "12",
+    "collapse": false
+  },
+  {
+    "id": "grp-env-chart",
+    "type": "ui_group",
+    "name": "Temperature & Humidity History",
+    "tab": "tab-charts",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "grp-aqi-chart",
+    "type": "ui_group",
+    "name": "CPCB AQI History",
+    "tab": "tab-charts",
+    "order": 3,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "grp-alert-table",
+    "type": "ui_group",
+    "name": "Alert Log",
+    "tab": "tab-alerts",
+    "order": 1,
+    "disp": true,
+    "width": "12",
+    "collapse": false
+  },
+  {
+    "id": "grp-alert-cfg",
+    "type": "ui_group",
+    "name": "Alert Thresholds & Switch",
+    "tab": "tab-alerts",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "grp-device-cmd",
+    "type": "ui_group",
+    "name": "Device Remote Control (AQ-001)",
+    "tab": "tab-alerts",
+    "order": 3,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "inj-init",
+    "type": "inject",
+    "z": "flow-aq-main",
+    "name": "Init Waiting State & Defaults",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "0.5",
+    "topic": "init",
+    "payload": "init",
+    "payloadType": "str",
+    "x": 160,
+    "y": 60,
+    "wires": [
+      [
+        "fn-init"
+      ]
+    ]
+  },
+  {
+    "id": "fn-init",
+    "type": "function",
+    "z": "flow-aq-main",
+    "name": "Set Waiting State (No Dummy Data)",
+    "func": "// Initialize default thresholds & Waiting for Data state\nif (!flow.get('thresholds')) {\n    flow.set('thresholds', { pm25: 100, pm10: 250, co2: 1000, co: 10.0, pm25Crit: 250 });\n}\nif (flow.get('alertsEnabled') === undefined) {\n    flow.set('alertsEnabled', true);\n}\nif (!flow.get('alertLog')) {\n    flow.set('alertLog', []);\n}\nif (!flow.get('alertState')) {\n    flow.set('alertState', {});\n}\n\nconst t = flow.get('thresholds');\n\nreturn [\n    { payload: { state: 'waiting', label: 'Waiting for Data...', color: '#64748b' } },\n    { payload: 'Waiting for Data...' },\n    { payload: 'Waiting for Data...' },\n    { payload: { aqi: null, category: 'Waiting for Data...', color: '#64748b' } },\n    { payload: flow.get('alertLog') },\n    { payload: t.pm25 },\n    { payload: t.pm10 },\n    { payload: t.co2 },\n    { payload: t.co },\n    { payload: flow.get('alertsEnabled') }\n];",
+    "outputs": 10,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 440,
+    "y": 60,
+    "wires": [
+      [
+        "ui-status-badge"
+      ],
+      [
+        "ui-location"
+      ],
+      [
+        "ui-timestamp"
+      ],
+      [
+        "ui-aqi-cpcb-badge"
+      ],
+      [
+        "ui-alert-table"
+      ],
+      [
+        "ui-thr-pm25"
+      ],
+      [
+        "ui-thr-pm10"
+      ],
+      [
+        "ui-thr-co2"
+      ],
+      [
+        "ui-thr-co"
+      ],
+      [
+        "ui-alert-switch"
+      ]
+    ]
+  },
+  {
+    "id": "mqtt-in-data",
+    "type": "mqtt in",
+    "z": "flow-aq-main",
+    "name": "All Nodes Telemetry (+)",
+    "topic": "aqi/devices/+/data",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "cfg-mqtt",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 240,
+    "wires": [
+      [
+        "json-parse-data"
+      ]
+    ]
+  },
+  {
+    "id": "json-parse-data",
+    "type": "json",
+    "z": "flow-aq-main",
+    "name": "JSON Parse Telemetry",
+    "property": "payload",
+    "action": "obj",
+    "pretty": false,
+    "x": 350,
+    "y": 240,
+    "wires": [
+      [
+        "fn-extract-telemetry",
+        "fn-alert-engine",
+        "fn-thingspeak-forward",
+        "fn-multinode-router"
+      ]
+    ]
+  },
+  {
+    "id": "fn-extract-telemetry",
+    "type": "function",
+    "z": "flow-aq-main",
+    "name": "Extract Sensors + CPCB Category",
+    "func": "const selected = flow.get('selectedDevice') || 'AQ-001';\nif (msg.payload && msg.payload.device_id && msg.payload.device_id !== selected) return null;\nconst d = msg.payload;\nif (!d || typeof d !== 'object' || d.pm25 === undefined || d.aqi === undefined) {\n    node.warn('Ignored invalid telemetry JSON');\n    return null;\n}\n\nconst aqi = Number(d.aqi);\nlet category = 'Severe';\nlet color = '#C00000';\nif (aqi <= 50) { category = 'Good'; color = '#00B050'; }\nelse if (aqi <= 100) { category = 'Satisfactory'; color = '#92D050'; }\nelse if (aqi <= 200) { category = 'Moderately Polluted'; color = '#FFFF00'; }\nelse if (aqi <= 300) { category = 'Poor'; color = '#FF9900'; }\nelse if (aqi <= 400) { category = 'Very Poor'; color = '#FF0000'; }\n\nconst ts = d.timestamp || new Date().toISOString();\nconst loc = d.location || 'Jaipur';\n\nreturn [\n    { payload: aqi },\n    { payload: { aqi, category, color } },\n    { payload: Number(d.pm25) },\n    { payload: Number(d.pm10) },\n    { payload: Number(d.co2) },\n    { payload: Number(d.co) },\n    { payload: Number(d.temp) },\n    { payload: Number(d.humidity) },\n    { payload: loc },\n    { payload: ts },\n    [{ topic: 'PM2.5', payload: Number(d.pm25) }, { topic: 'PM10', payload: Number(d.pm10) }],\n    [{ topic: 'Temp (°C)', payload: Number(d.temp) }, { topic: 'Humidity (%RH)', payload: Number(d.humidity) }],\n    { topic: 'CPCB AQI', payload: aqi }\n];",
+    "outputs": 13,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 620,
+    "y": 240,
+    "wires": [
+      [
+        "ui-gauge-aqi"
+      ],
+      [
+        "ui-aqi-cpcb-badge"
+      ],
+      [
+        "ui-gauge-pm25"
+      ],
+      [
+        "ui-gauge-pm10"
+      ],
+      [
+        "ui-gauge-co2"
+      ],
+      [
+        "ui-gauge-co"
+      ],
+      [
+        "ui-gauge-temp"
+      ],
+      [
+        "ui-gauge-hum"
+      ],
+      [
+        "ui-location"
+      ],
+      [
+        "ui-timestamp"
+      ],
+      [
+        "ui-chart-pm"
+      ],
+      [
+        "ui-chart-env"
+      ],
+      [
+        "ui-chart-aqi"
+      ]
+    ]
+  },
+  {
+    "id": "ui-gauge-aqi",
+    "type": "ui_gauge",
+    "z": "flow-aq-main",
+    "name": "AQI Big Gauge",
+    "group": "grp-aqi",
+    "order": 1,
+    "width": 6,
+    "height": 5,
+    "gtype": "gage",
+    "title": "CPCB AQI (0–500)",
+    "label": "AQI",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 500,
+    "colors": [
+      "#00B050",
+      "#FF9900",
+      "#C00000"
+    ],
+    "seg1": 100,
+    "seg2": 300,
+    "diff": false,
+    "className": "",
+    "x": 940,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "ui-aqi-cpcb-badge",
+    "type": "ui_template",
+    "z": "flow-aq-main",
+    "group": "grp-aqi",
+    "name": "CPCB 6-Band Color Badge",
+    "order": 2,
+    "width": 6,
+    "height": 2,
+    "format": "<div style=\"display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:8px;background:#1e293b;border-left:8px solid {{msg.payload.color || '#64748b'}};\">\n  <div>\n    <div style=\"font-size:11px;color:#94a3b8;text-transform:uppercase;\">CPCB Standard Category</div>\n    <div style=\"font-size:18px;font-weight:700;color:{{msg.payload.color || '#cbd5e1'}};\">{{msg.payload.category || 'Waiting for Data...'}}</div>\n  </div>\n  <div style=\"font-size:11px;color:#94a3b8;text-align:right;\">0-50 Good | 51-100 Sat | 101-200 Mod<br>201-300 Poor | 301-400 VP | 401-500 Sev</div>\n</div>",
+    "storeOutMessages": true,
+    "fwdInMessages": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "x": 970,
+    "y": 140,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui-gauge-pm25",
+    "type": "ui_gauge",
+    "z": "flow-aq-main",
+    "name": "PM2.5 Gauge",
+    "group": "grp-sensors",
+    "order": 1,
+    "width": 4,
+    "height": 3,
+    "gtype": "gage",
+    "title": "PM2.5",
+    "label": "µg/m³",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 500,
+    "colors": [
+      "#00B050",
+      "#FF9900",
+      "#C00000"
+    ],
+    "seg1": 60,
+    "seg2": 120,
+    "x": 940,
+    "y": 180,
+    "wires": []
+  },
+  {
+    "id": "ui-gauge-pm10",
+    "type": "ui_gauge",
+    "z": "flow-aq-main",
+    "name": "PM10 Gauge",
+    "group": "grp-sensors",
+    "order": 2,
+    "width": 4,
+    "height": 3,
+    "gtype": "gage",
+    "title": "PM10",
+    "label": "µg/m³",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 600,
+    "colors": [
+      "#00B050",
+      "#FF9900",
+      "#C00000"
+    ],
+    "seg1": 100,
+    "seg2": 250,
+    "x": 940,
+    "y": 220,
+    "wires": []
+  },
+  {
+    "id": "ui-gauge-co2",
+    "type": "ui_gauge",
+    "z": "flow-aq-main",
+    "name": "CO2 Gauge",
+    "group": "grp-sensors",
+    "order": 3,
+    "width": 4,
+    "height": 3,
+    "gtype": "gage",
+    "title": "CO2 (IAQ)",
+    "label": "ppm",
+    "format": "{{value}}",
+    "min": 350,
+    "max": 3000,
+    "colors": [
+      "#00B050",
+      "#FF9900",
+      "#C00000"
+    ],
+    "seg1": 800,
+    "seg2": 1000,
+    "x": 940,
+    "y": 260,
+    "wires": []
+  },
+  {
+    "id": "ui-gauge-co",
+    "type": "ui_gauge",
+    "z": "flow-aq-main",
+    "name": "CO Gauge",
+    "group": "grp-sensors",
+    "order": 4,
+    "width": 4,
+    "height": 3,
+    "gtype": "gage",
+    "title": "CO",
+    "label": "mg/m³",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 35,
+    "colors": [
+      "#00B050",
+      "#FF9900",
+      "#C00000"
+    ],
+    "seg1": 2,
+    "seg2": 10,
+    "x": 930,
+    "y": 300,
+    "wires": []
+  },
+  {
+    "id": "ui-gauge-temp",
+    "type": "ui_gauge",
+    "z": "flow-aq-main",
+    "name": "Temperature Gauge",
+    "group": "grp-sensors",
+    "order": 5,
+    "width": 4,
+    "height": 3,
+    "gtype": "gage",
+    "title": "Temperature",
+    "label": "°C",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 60,
+    "colors": [
+      "#38bdf8",
+      "#22c55e",
+      "#ef4444"
+    ],
+    "seg1": 20,
+    "seg2": 38,
+    "x": 950,
+    "y": 340,
+    "wires": []
+  },
+  {
+    "id": "ui-gauge-hum",
+    "type": "ui_gauge",
+    "z": "flow-aq-main",
+    "name": "Humidity Gauge",
+    "group": "grp-sensors",
+    "order": 6,
+    "width": 4,
+    "height": 3,
+    "gtype": "gage",
+    "title": "Humidity",
+    "label": "%RH",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 100,
+    "colors": [
+      "#f59e0b",
+      "#22c55e",
+      "#3b82f6"
+    ],
+    "seg1": 30,
+    "seg2": 75,
+    "x": 940,
+    "y": 380,
+    "wires": []
+  },
+  {
+    "id": "ui-location",
+    "type": "ui_text",
+    "z": "flow-aq-main",
+    "group": "grp-status",
+    "order": 2,
+    "width": 6,
+    "height": 1,
+    "name": "Location",
+    "label": "Station Location",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "x": 920,
+    "y": 420,
+    "wires": []
+  },
+  {
+    "id": "ui-timestamp",
+    "type": "ui_text",
+    "z": "flow-aq-main",
+    "group": "grp-status",
+    "order": 3,
+    "width": 6,
+    "height": 1,
+    "name": "Last Updated",
+    "label": "Last Updated (UTC)",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "x": 930,
+    "y": 460,
+    "wires": []
+  },
+  {
+    "id": "mqtt-in-status",
+    "type": "mqtt in",
+    "z": "flow-aq-main",
+    "name": "All Nodes LWT Status (+)",
+    "topic": "aqi/devices/+/status",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "cfg-mqtt",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 360,
+    "wires": [
+      [
+        "json-parse-status"
+      ]
+    ]
+  },
+  {
+    "id": "json-parse-status",
+    "type": "json",
+    "z": "flow-aq-main",
+    "name": "JSON Parse Status",
+    "property": "payload",
+    "action": "obj",
+    "pretty": false,
+    "x": 350,
+    "y": 360,
+    "wires": [
+      [
+        "fn-format-status"
+      ]
+    ]
+  },
+  {
+    "id": "fn-format-status",
+    "type": "function",
+    "z": "flow-aq-main",
+    "name": "Format ONLINE/OFFLINE Badge",
+    "func": "const s = msg.payload;\nif (!s || !s.status) return null;\nconst online = s.status === 'online';\nflow.set('deviceOnline', online ? 1 : 0);\nreturn {\n    payload: {\n        state: s.status,\n        label: online ? 'ONLINE' : 'OFFLINE',\n        color: online ? '#00B050' : '#ef4444',\n        fw: s.fw_version || '-',\n        rssi: s.rssi !== undefined ? `${s.rssi} dBm` : '-'\n    }\n};",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 600,
+    "y": 360,
+    "wires": [
+      [
+        "ui-status-badge"
+      ]
+    ]
+  },
+  {
+    "id": "ui-status-badge",
+    "type": "ui_template",
+    "z": "flow-aq-main",
+    "group": "grp-status",
+    "order": 1,
+    "width": 6,
+    "height": 2,
+    "format": "<div style=\"display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:8px;background:#1e293b;\">\n  <div>\n    <div style=\"font-size:11px;color:#94a3b8;\">DEVICE AQ-001 STATUS (LWT)</div>\n    <div style=\"font-size:20px;font-weight:700;color:{{msg.payload.color || '#64748b'}};\">● {{msg.payload.label || 'Waiting for Data...'}}</div>\n  </div>\n  <div style=\"font-size:12px;color:#94a3b8;text-align:right;\">FW: {{msg.payload.fw || '-'}}<br>RSSI: {{msg.payload.rssi || '-'}}</div>\n</div>",
+    "storeOutMessages": true,
+    "fwdInMessages": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "x": 940,
+    "y": 500,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui-chart-pm",
+    "type": "ui_chart",
+    "z": "flow-aq-main",
+    "name": "PM2.5 & PM10 Chart",
+    "group": "grp-pm-chart",
+    "order": 1,
+    "width": 12,
+    "height": 6,
+    "label": "PM2.5 & PM10 (µg/m³) — Live Rolling Window",
+    "chartType": "line",
+    "legend": "true",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "Waiting for Data...",
+    "dot": false,
+    "ymin": "0",
+    "ymax": "",
+    "removeOlder": "24",
+    "removeOlderPoints": "2000",
+    "removeOlderUnit": "3600",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#f97316",
+      "#38bdf8"
+    ],
+    "outputs": 1,
+    "x": 960,
+    "y": 560,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui-chart-env",
+    "type": "ui_chart",
+    "z": "flow-aq-main",
+    "name": "Temp & Humidity Chart",
+    "group": "grp-env-chart",
+    "order": 1,
+    "width": 6,
+    "height": 5,
+    "label": "Temperature (°C) & Humidity (%RH)",
+    "chartType": "line",
+    "legend": "true",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "Waiting for Data...",
+    "dot": false,
+    "ymin": "0",
+    "ymax": "100",
+    "removeOlder": "24",
+    "removeOlderPoints": "2000",
+    "removeOlderUnit": "3600",
+    "colors": [
+      "#ef4444",
+      "#22c55e"
+    ],
+    "outputs": 1,
+    "x": 960,
+    "y": 600,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui-chart-aqi",
+    "type": "ui_chart",
+    "z": "flow-aq-main",
+    "name": "AQI History Chart",
+    "group": "grp-aqi-chart",
+    "order": 1,
+    "width": 6,
+    "height": 5,
+    "label": "CPCB AQI History (0–500)",
+    "chartType": "line",
+    "legend": "false",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "Waiting for Data...",
+    "dot": false,
+    "ymin": "0",
+    "ymax": "500",
+    "removeOlder": "24",
+    "removeOlderPoints": "2000",
+    "removeOlderUnit": "3600",
+    "colors": [
+      "#eab308"
+    ],
+    "outputs": 1,
+    "x": 950,
+    "y": 640,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "fn-alert-engine",
+    "type": "function",
+    "z": "flow-aq-main",
+    "name": "Alert Engine (3x Sustained + Hysteresis + 15m Cooldown + Crit Bypass)",
+    "func": "if (flow.get('alertsEnabled') === false) return null;\n\nconst d = msg.payload;\nif (!d || typeof d !== 'object') return null;\n\nconst thr = flow.get('thresholds') || { pm25: 100, pm10: 250, co2: 1000, co: 10.0, pm25Crit: 250 };\nconst state = flow.get('alertState') || {};\nconst now = Date.now();\nconst COOLDOWN_MS = 15 * 60 * 1000;\nconst ts = d.timestamp || new Date(now).toISOString();\nconst deviceId = d.device_id || 'AQ-001';\nconst location = d.location || 'Jaipur';\n\nconst fired = [];\nconst resolved = [];\n\n// 1. CRITICAL PM2.5 > 250: Immediate alert, NO cooldown\nif (Number(d.pm25) > (thr.pm25Crit || 250)) {\n    fired.push({\n        alert_id: 'ALT-' + Math.random().toString(16).slice(2, 10).toUpperCase(),\n        device_id: deviceId,\n        location,\n        rule_id: 'R-PM25-CRIT',\n        metric: 'pm25',\n        value: Number(d.pm25),\n        threshold: thr.pm25Crit || 250,\n        severity: 'critical',\n        status: 'triggered',\n        timestamp: ts\n    });\n}\n\n// 2. Standard rules: 3 consecutive readings + hysteresis (10-15% below) + 15m cooldown\nconst rules = [\n    { id: 'R-PM25-WARN', metric: 'pm25', val: Number(d.pm25), thr: Number(thr.pm25), clear: Number(thr.pm25) * 0.9, sev: 'warning' },\n    { id: 'R-PM10-WARN', metric: 'pm10', val: Number(d.pm10), thr: Number(thr.pm10), clear: Number(thr.pm10) * 0.9, sev: 'warning' },\n    { id: 'R-CO2-HIGH',  metric: 'co2',  val: Number(d.co2),  thr: Number(thr.co2),  clear: Number(thr.co2)  * 0.9, sev: 'warning' },\n    { id: 'R-CO-DANGER', metric: 'co',   val: Number(d.co),   thr: Number(thr.co),   clear: Number(thr.co)   * 0.85, sev: 'critical' }\n];\n\nfor (const r of rules) {\n    const st = state[r.id] || { streak: 0, active: false, lastSent: 0 };\n    if (r.val > r.thr) {\n        st.streak++;\n        if (st.streak >= 3 && (now - st.lastSent >= COOLDOWN_MS)) {\n            st.active = true;\n            st.lastSent = now;\n            fired.push({\n                alert_id: 'ALT-' + Math.random().toString(16).slice(2, 10).toUpperCase(),\n                device_id: deviceId,\n                location,\n                rule_id: r.id,\n                metric: r.metric,\n                value: r.val,\n                threshold: r.thr,\n                severity: r.sev,\n                status: 'triggered',\n                timestamp: ts\n            });\n        }\n    } else if (st.active && r.val < r.clear) {\n        st.streak = 0;\n        st.active = false;\n        resolved.push({\n            alert_id: 'ALT-' + Math.random().toString(16).slice(2, 10).toUpperCase(),\n            device_id: deviceId,\n            location,\n            rule_id: r.id,\n            metric: r.metric,\n            value: r.val,\n            threshold: r.clear,\n            severity: 'info',\n            status: 'resolved',\n            timestamp: ts\n        });\n    } else {\n        st.streak = 0;\n    }\n    state[r.id] = st;\n}\n\nflow.set('alertState', state);\n\nif (fired.length === 0 && resolved.length === 0) return null;\n\nconst anyStillActive = Object.values(state).some(s => s.active) || (Number(d.pm25) > (thr.pm25Crit || 250));\n\nconst mqttMsgs = [...fired, ...resolved].map(a => ({ topic: `aqi/alerts/${deviceId}`, payload: JSON.stringify(a) }));\nconst toastMsgs = fired.map(a => ({\n    topic: `⚠️ [${a.severity.toUpperCase()}] ${a.device_id} (${a.location})`,\n    payload: `Air Quality Alert: ${a.metric.toUpperCase()} = ${a.value} (Threshold: ${a.threshold})`\n}));\nconst emailMsgs = fired.map(a => ({\n    topic: `⚠️ [AQ ALERT - ${a.severity.toUpperCase()}] ${a.device_id}: ${a.metric.toUpperCase()} breached`,\n    payload: `Air Quality Alert: Pollution Level High\\nDevice: ${a.device_id} (${a.location})\\nRule: ${a.rule_id}\\nMetric: ${a.metric.toUpperCase()}\\nValue: ${a.value}\\nThreshold: ${a.threshold}\\nTime: ${a.timestamp}`\n}));\n\n// Telegram Bot API (All triggered alerts)\nconst tgToken = env.get('TELEGRAM_BOT_TOKEN');\nconst tgChat  = env.get('TELEGRAM_CHAT_ID');\nconst telegramMsgs = (tgToken && tgChat && fired.length > 0) ? fired.map(a => ({\n    url: `https://api.telegram.org/bot${tgToken}/sendMessage`,\n    headers: { 'Content-Type': 'application/json' },\n    payload: {\n        chat_id: tgChat,\n        text: `⚠️ Air Quality Alert (${a.severity.toUpperCase()})\\nStation: ${a.device_id} (${a.location})\\n${a.metric.toUpperCase()}: ${a.value} (Threshold: ${a.threshold})\\nTime: ${a.timestamp}`\n    }\n})) : [];\n\n// Twilio SMS API (Critical alerts only to control cost)\nconst twSid   = env.get('TWILIO_ACCOUNT_SID');\nconst twToken = env.get('TWILIO_AUTH_TOKEN');\nconst twFrom  = env.get('TWILIO_FROM_NUMBER');\nconst twTo    = env.get('TWILIO_TO_NUMBER');\nconst critFired = fired.filter(a => a.severity === 'critical');\nconst twilioMsgs = (twSid && twToken && twFrom && twTo && critFired.length > 0) ? critFired.map(a => ({\n    url: `https://api.twilio.com/2010-04-01/Accounts/${twSid}/Messages.json`,\n    headers: {\n        'Content-Type': 'application/x-www-form-urlencoded',\n        'Authorization': 'Basic ' + Buffer.from(`${twSid}:${twToken}`).toString('base64')\n    },\n    payload: `To=${encodeURIComponent(twTo)}&From=${encodeURIComponent(twFrom)}&Body=${encodeURIComponent(`⚠️ CRITICAL AQ ALERT (${a.device_id} ${a.location}): ${a.metric.toUpperCase()}=${a.value} (Thr ${a.threshold})`)}`\n})) : [];\n\n// Edge Node Red LED + Buzzer command via aqi/devices/AQ-001/cmd\nconst alarmCmds = [];\nif (fired.length > 0) {\n    const isCrit = fired.some(a => a.severity === 'critical');\n    alarmCmds.push({\n        topic: `aqi/devices/${deviceId}/cmd`,\n        payload: JSON.stringify({\n            cmd_id: 'CMD-ALM-' + Math.random().toString(16).slice(2, 6).toUpperCase(),\n            cmd: 'alarm',\n            state: 'on',\n            severity: isCrit ? 'critical' : 'warning'\n        })\n    });\n} else if (resolved.length > 0 && !anyStillActive) {\n    alarmCmds.push({\n        topic: `aqi/devices/${deviceId}/cmd`,\n        payload: JSON.stringify({\n            cmd_id: 'CMD-ALM-' + Math.random().toString(16).slice(2, 6).toUpperCase(),\n            cmd: 'alarm',\n            state: 'off'\n        })\n    });\n}\n\nreturn [mqttMsgs, toastMsgs, emailMsgs, mqttMsgs, telegramMsgs, twilioMsgs, alarmCmds];",
+    "outputs": 7,
+    "noerr": 0,
+    "x": 630,
+    "y": 740,
+    "wires": [
+      [
+        "mqtt-out-alerts"
+      ],
+      [
+        "ui-toast-alert"
+      ],
+      [
+        "email-alert"
+      ],
+      [
+        "dbg-alert"
+      ],
+      [
+        "http-telegram-alert"
+      ],
+      [
+        "http-twilio-sms"
+      ],
+      [
+        "mqtt-out-cmd"
+      ]
+    ]
+  },
+  {
+    "id": "mqtt-out-alerts",
+    "type": "mqtt out",
+    "z": "flow-aq-main",
+    "name": "Publish aqi/alerts/AQ-001",
+    "topic": "",
+    "qos": "1",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "cfg-mqtt",
+    "x": 1030,
+    "y": 700,
+    "wires": []
+  },
+  {
+    "id": "ui-toast-alert",
+    "type": "ui_toast",
+    "z": "flow-aq-main",
+    "position": "top right",
+    "displayTime": "8",
+    "highlight": "#ef4444",
+    "sendall": true,
+    "outputs": 0,
+    "ok": "OK",
+    "cancel": "",
+    "raw": false,
+    "className": "",
+    "topic": "",
+    "name": "Dashboard Alert Popup",
+    "x": 1020,
+    "y": 740,
+    "wires": []
+  },
+  {
+    "id": "email-alert",
+    "type": "e-mail",
+    "z": "flow-aq-main",
+    "server": "${SMTP_HOST}",
+    "port": "465",
+    "authtype": "BASIC",
+    "saslformat": true,
+    "token": "",
+    "secure": true,
+    "tls": true,
+    "name": "${ALERT_EMAIL_TO}",
+    "dname": "Send Alert Email",
+    "x": 1010,
+    "y": 780,
+    "wires": []
+  },
+  {
+    "id": "dbg-alert",
+    "type": "debug",
+    "z": "flow-aq-main",
+    "name": "Alert Debug Log",
+    "active": true,
+    "tosidebar": true,
+    "console": true,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 1000,
+    "y": 820,
+    "wires": []
+  },
+  {
+    "id": "mqtt-in-alerts",
+    "type": "mqtt in",
+    "z": "flow-aq-main",
+    "name": "Subscribe aqi/alerts/#",
+    "topic": "aqi/alerts/#",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "cfg-mqtt",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 880,
+    "wires": [
+      [
+        "json-parse-alert"
+      ]
+    ]
+  },
+  {
+    "id": "json-parse-alert",
+    "type": "json",
+    "z": "flow-aq-main",
+    "name": "JSON Parse Alert",
+    "property": "payload",
+    "action": "obj",
+    "pretty": false,
+    "x": 360,
+    "y": 880,
+    "wires": [
+      [
+        "fn-append-alert-log"
+      ]
+    ]
+  },
+  {
+    "id": "fn-append-alert-log",
+    "type": "function",
+    "z": "flow-aq-main",
+    "name": "Update Alert Table Log",
+    "func": "const a = msg.payload;\nif (!a || !a.metric) return null;\nconst log = flow.get('alertLog') || [];\nlog.unshift({\n    time: a.timestamp || new Date().toISOString(),\n    parameter: String(a.metric).toUpperCase(),\n    value: a.value,\n    threshold: a.threshold,\n    severity: String(a.severity || 'warning').toUpperCase()\n});\nif (log.length > 50) log.pop();\nflow.set('alertLog', log);\nreturn { payload: log };",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 600,
+    "y": 880,
+    "wires": [
+      [
+        "ui-alert-table"
+      ]
+    ]
+  },
+  {
+    "id": "ui-alert-table",
+    "type": "ui_template",
+    "z": "flow-aq-main",
+    "group": "grp-alert-table",
+    "name": "Alert List Table",
+    "order": 1,
+    "width": 12,
+    "height": 6,
+    "format": "<div style=\"overflow-x:auto;max-height:280px;\">\n  <table style=\"width:100%;border-collapse:collapse;font-size:13px;\">\n    <thead>\n      <tr style=\"background:#1e293b;color:#94a3b8;text-align:left;\">\n        <th style=\"padding:8px;\">Time</th>\n        <th style=\"padding:8px;\">Parameter</th>\n        <th style=\"padding:8px;\">Value</th>\n        <th style=\"padding:8px;\">Threshold</th>\n        <th style=\"padding:8px;\">Severity</th>\n      </tr>\n    </thead>\n    <tbody>\n      <tr ng-if=\"!msg.payload || msg.payload.length === 0\">\n        <td colspan=\"5\" style=\"padding:16px;text-align:center;color:#64748b;\">Waiting for Data... No alerts triggered yet.</td>\n      </tr>\n      <tr ng-repeat=\"row in msg.payload\" style=\"border-bottom:1px solid #1e293b;\">\n        <td style=\"padding:8px;\">{{row.time}}</td>\n        <td style=\"padding:8px;font-weight:600;\">{{row.parameter}}</td>\n        <td style=\"padding:8px;\">{{row.value}}</td>\n        <td style=\"padding:8px;\">{{row.threshold}}</td>\n        <td style=\"padding:8px;font-weight:700;color:{{row.severity==='CRITICAL' ? '#ef4444' : '#f59e0b'}};\">{{row.severity}}</td>\n      </tr>\n    </tbody>\n  </table>\n</div>",
+    "storeOutMessages": true,
+    "fwdInMessages": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "x": 930,
+    "y": 880,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui-thr-pm25",
+    "type": "ui_numeric",
+    "z": "flow-aq-main",
+    "name": "PM2.5 Threshold",
+    "label": "PM2.5 Threshold (µg/m³)",
+    "tooltip": "",
+    "group": "grp-alert-cfg",
+    "order": 1,
+    "width": 6,
+    "height": 1,
+    "wrap": false,
+    "passthru": false,
+    "topic": "pm25",
+    "format": "{{value}}",
+    "min": 10,
+    "max": 500,
+    "step": 5,
+    "x": 160,
+    "y": 980,
+    "wires": [
+      [
+        "fn-update-threshold"
+      ]
+    ]
+  },
+  {
+    "id": "ui-thr-pm10",
+    "type": "ui_numeric",
+    "z": "flow-aq-main",
+    "name": "PM10 Threshold",
+    "label": "PM10 Threshold (µg/m³)",
+    "tooltip": "",
+    "group": "grp-alert-cfg",
+    "order": 2,
+    "width": 6,
+    "height": 1,
+    "wrap": false,
+    "passthru": false,
+    "topic": "pm10",
+    "format": "{{value}}",
+    "min": 20,
+    "max": 600,
+    "step": 10,
+    "x": 160,
+    "y": 1020,
+    "wires": [
+      [
+        "fn-update-threshold"
+      ]
+    ]
+  },
+  {
+    "id": "ui-thr-co2",
+    "type": "ui_numeric",
+    "z": "flow-aq-main",
+    "name": "CO2 Threshold",
+    "label": "CO2 Threshold (ppm)",
+    "tooltip": "",
+    "group": "grp-alert-cfg",
+    "order": 3,
+    "width": 6,
+    "height": 1,
+    "wrap": false,
+    "passthru": false,
+    "topic": "co2",
+    "format": "{{value}}",
+    "min": 500,
+    "max": 5000,
+    "step": 50,
+    "x": 160,
+    "y": 1060,
+    "wires": [
+      [
+        "fn-update-threshold"
+      ]
+    ]
+  },
+  {
+    "id": "ui-thr-co",
+    "type": "ui_numeric",
+    "z": "flow-aq-main",
+    "name": "CO Threshold",
+    "label": "CO Threshold (mg/m³)",
+    "tooltip": "",
+    "group": "grp-alert-cfg",
+    "order": 4,
+    "width": 6,
+    "height": 1,
+    "wrap": false,
+    "passthru": false,
+    "topic": "co",
+    "format": "{{value}}",
+    "min": 1,
+    "max": 50,
+    "step": 0.5,
+    "x": 150,
+    "y": 1100,
+    "wires": [
+      [
+        "fn-update-threshold"
+      ]
+    ]
+  },
+  {
+    "id": "fn-update-threshold",
+    "type": "function",
+    "z": "flow-aq-main",
+    "name": "Stage Threshold Change",
+    "func": "const thr = flow.get('thresholds') || { pm25: 100, pm10: 250, co2: 1000, co: 10.0, pm25Crit: 250 };\nif (msg.topic && typeof msg.payload === 'number') {\n    thr[msg.topic] = msg.payload;\n    flow.set('thresholds', thr);\n}\nreturn null;",
+    "outputs": 0,
+    "noerr": 0,
+    "x": 420,
+    "y": 1040,
+    "wires": []
+  },
+  {
+    "id": "ui-btn-save-thr",
+    "type": "ui_button",
+    "z": "flow-aq-main",
+    "name": "Save Thresholds",
+    "group": "grp-alert-cfg",
+    "order": 5,
+    "width": 6,
+    "height": 1,
+    "passthru": false,
+    "label": "Save Thresholds",
+    "tooltip": "Persist thresholds to flow context and notify backend",
+    "color": "#ffffff",
+    "bgcolor": "#0ea5e9",
+    "icon": "save",
+    "payload": "save",
+    "payloadType": "str",
+    "topic": "save_thresholds",
+    "x": 160,
+    "y": 1160,
+    "wires": [
+      [
+        "fn-save-thresholds"
+      ]
+    ]
+  },
+  {
+    "id": "fn-save-thresholds",
+    "type": "function",
+    "z": "flow-aq-main",
+    "name": "Prepare Threshold Save",
+    "func": "const thr = flow.get('thresholds') || { pm25: 100, pm10: 250, co2: 1000, co: 10.0, pm25Crit: 250 };\nreturn [\n    {\n        url: (env.get('BACKEND_URL') || 'http://localhost:4000') + '/api/alerts/rules',\n        payload: { device_id: 'AQ-001', thresholds: thr, updated_at: new Date().toISOString() }\n    },\n    {\n        topic: 'Thresholds Saved',\n        payload: `PM2.5>${thr.pm25}, PM10>${thr.pm10}, CO2>${thr.co2}, CO>${thr.co}`\n    }\n];",
+    "outputs": 2,
+    "noerr": 0,
+    "x": 420,
+    "y": 1160,
+    "wires": [
+      [
+        "http-save-thr"
+      ],
+      [
+        "ui-toast-alert"
+      ]
+    ]
+  },
+  {
+    "id": "http-save-thr",
+    "type": "http request",
+    "z": "flow-aq-main",
+    "name": "Persist Rules to Backend/Firestore",
+    "method": "POST",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "x": 730,
+    "y": 1160,
+    "wires": [
+      [
+        "dbg-alert"
+      ]
+    ]
+  },
+  {
+    "id": "ui-alert-switch",
+    "type": "ui_switch",
+    "z": "flow-aq-main",
+    "name": "Alerts ON/OFF",
+    "label": "Alert Engine Enabled",
+    "tooltip": "",
+    "group": "grp-alert-cfg",
+    "order": 6,
+    "width": 3,
+    "height": 1,
+    "passthru": false,
+    "decouple": "false",
+    "topic": "alerts_enabled",
+    "onvalue": "true",
+    "onvalueType": "bool",
+    "offvalue": "false",
+    "offvalueType": "bool",
+    "x": 150,
+    "y": 1220,
+    "wires": [
+      [
+        "fn-toggle-alerts"
+      ]
+    ]
+  },
+  {
+    "id": "fn-toggle-alerts",
+    "type": "function",
+    "z": "flow-aq-main",
+    "name": "Store Alert Switch State",
+    "func": "flow.set('alertsEnabled', Boolean(msg.payload));\nreturn { topic: 'Alert Engine', payload: msg.payload ? 'Alerts ENABLED' : 'Alerts DISABLED' };",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 420,
+    "y": 1220,
+    "wires": [
+      [
+        "ui-toast-alert"
+      ]
+    ]
+  },
+  {
+    "id": "ui-btn-test-alert",
+    "type": "ui_button",
+    "z": "flow-aq-main",
+    "name": "Test Alert Button",
+    "group": "grp-alert-cfg",
+    "order": 7,
+    "width": 3,
+    "height": 1,
+    "passthru": false,
+    "label": "Test Alert",
+    "tooltip": "Send a manual test alert through MQTT, Toast & Email",
+    "color": "#ffffff",
+    "bgcolor": "#f59e0b",
+    "icon": "warning",
+    "payload": "test",
+    "payloadType": "str",
+    "topic": "test_alert",
+    "x": 160,
+    "y": 1280,
+    "wires": [
+      [
+        "fn-test-alert"
+      ]
+    ]
+  },
+  {
+    "id": "fn-test-alert",
+    "type": "function",
+    "z": "flow-aq-main",
+    "name": "Build Test Alert Event",
+    "func": "const alert = {\n    alert_id: 'ALT-TEST-' + Math.random().toString(16).slice(2, 6).toUpperCase(),\n    device_id: 'AQ-001',\n    location: 'Jaipur',\n    rule_id: 'R-MANUAL-TEST',\n    metric: 'pm25',\n    value: 0,\n    threshold: 100,\n    severity: 'warning',\n    status: 'triggered',\n    timestamp: new Date().toISOString()\n};\nreturn [\n    { topic: 'aqi/alerts/AQ-001', payload: JSON.stringify(alert) },\n    { topic: '[TEST ALERT] AQ-001', payload: 'Manual test alert triggered from Dashboard' }\n];",
+    "outputs": 2,
+    "noerr": 0,
+    "x": 420,
+    "y": 1280,
+    "wires": [
+      [
+        "mqtt-out-alerts"
+      ],
+      [
+        "ui-toast-alert"
+      ]
+    ]
+  },
+  {
+    "id": "ui-btn-reboot",
+    "type": "ui_button",
+    "z": "flow-aq-main",
+    "name": "REBOOT",
+    "group": "grp-device-cmd",
+    "order": 1,
+    "width": 2,
+    "height": 1,
+    "passthru": false,
+    "label": "REBOOT",
+    "color": "#ffffff",
+    "bgcolor": "#ef4444",
+    "icon": "refresh",
+    "payload": "reboot",
+    "payloadType": "str",
+    "topic": "cmd",
+    "x": 130,
+    "y": 1360,
+    "wires": [
+      [
+        "fn-build-cmd"
+      ]
+    ]
+  },
+  {
+    "id": "ui-btn-calibrate",
+    "type": "ui_button",
+    "z": "flow-aq-main",
+    "name": "CALIBRATE",
+    "group": "grp-device-cmd",
+    "order": 2,
+    "width": 2,
+    "height": 1,
+    "passthru": false,
+    "label": "CALIBRATE",
+    "color": "#ffffff",
+    "bgcolor": "#10b981",
+    "icon": "tune",
+    "payload": "calibrate",
+    "payloadType": "str",
+    "topic": "cmd",
+    "x": 140,
+    "y": 1400,
+    "wires": [
+      [
+        "fn-build-cmd"
+      ]
+    ]
+  },
+  {
+    "id": "ui-btn-ota",
+    "type": "ui_button",
+    "z": "flow-aq-main",
+    "name": "OTA_UPDATE",
+    "group": "grp-device-cmd",
+    "order": 3,
+    "width": 2,
+    "height": 1,
+    "passthru": false,
+    "label": "OTA UPDATE",
+    "color": "#ffffff",
+    "bgcolor": "#6366f1",
+    "icon": "system_update",
+    "payload": "ota_update",
+    "payloadType": "str",
+    "topic": "cmd",
+    "x": 150,
+    "y": 1440,
+    "wires": [
+      [
+        "fn-build-cmd"
+      ]
+    ]
+  },
+  {
+    "id": "fn-build-cmd",
+    "type": "function",
+    "z": "flow-aq-main",
+    "name": "Format MQTT Device Command",
+    "func": "const cmd = String(msg.payload);\nconst cmdObj = {\n    cmd_id: 'CMD-' + Math.random().toString(16).slice(2, 8).toUpperCase(),\n    cmd\n};\nreturn [\n    { topic: 'aqi/devices/AQ-001/cmd', payload: JSON.stringify(cmdObj) },\n    { topic: 'Command Sent to AQ-001', payload: `${cmd.toUpperCase()} (${cmdObj.cmd_id})` }\n];",
+    "outputs": 2,
+    "noerr": 0,
+    "x": 430,
+    "y": 1400,
+    "wires": [
+      [
+        "mqtt-out-cmd"
+      ],
+      [
+        "ui-toast-alert"
+      ]
+    ]
+  },
+  {
+    "id": "mqtt-out-cmd",
+    "type": "mqtt out",
+    "z": "flow-aq-main",
+    "name": "Publish aqi/devices/AQ-001/cmd",
+    "topic": "aqi/devices/AQ-001/cmd",
+    "qos": "1",
+    "retain": "false",
+    "broker": "cfg-mqtt",
+    "x": 760,
+    "y": 1400,
+    "wires": []
+  },
+  {
+    "id": "fn-thingspeak-forward",
+    "type": "function",
+    "z": "flow-aq-main",
+    "name": "ThingSpeak Forwarder (20s Rate Limit)",
+    "func": "const apiKey = env.get('THINGSPEAK_WRITE_API_KEY');\nif (!apiKey) {\n    if (!flow.get('tsKeyWarned')) {\n        node.warn('THINGSPEAK_WRITE_API_KEY env var not set — skipping ThingSpeak upload');\n        flow.set('tsKeyWarned', true);\n    }\n    return null;\n}\n\nconst d = msg.payload;\nif (!d || typeof d !== 'object' || d.pm25 === undefined) return null;\n\n// ThingSpeak Free tier limit = 15s; enforce 20s minimum interval\nconst now = Date.now();\nconst lastSent = flow.get('tsLastSentMs') || 0;\nif (now - lastSent < 20000) {\n    return null;\n}\nflow.set('tsLastSentMs', now);\n\nconst statusFlag = flow.get('deviceOnline') === 0 ? 0 : 1;\n\nreturn {\n    headers: { 'Content-Type': 'application/json' },\n    payload: {\n        api_key: apiKey,\n        field1: Number(d.pm25),\n        field2: Number(d.pm10),\n        field3: Number(d.co2),\n        field4: Number(d.co),\n        field5: Number(d.temp),\n        field6: Number(d.humidity),\n        field7: Number(d.aqi),\n        field8: statusFlag\n    }\n};",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 630,
+    "y": 1500,
+    "wires": [
+      [
+        "http-thingspeak-post"
+      ]
+    ]
+  },
+  {
+    "id": "http-thingspeak-post",
+    "type": "http request",
+    "z": "flow-aq-main",
+    "name": "POST ThingSpeak Update",
+    "method": "POST",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "https://api.thingspeak.com/update.json",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "x": 930,
+    "y": 1500,
+    "wires": [
+      [
+        "dbg-thingspeak"
+      ]
+    ]
+  },
+  {
+    "id": "dbg-thingspeak",
+    "type": "debug",
+    "z": "flow-aq-main",
+    "name": "ThingSpeak Upload Log",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 1190,
+    "y": 1500,
+    "wires": []
+  },
+  {
+    "id": "http-telegram-alert",
+    "type": "http request",
+    "z": "flow-aq-main",
+    "name": "Send Telegram Bot Alert",
+    "method": "POST",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "x": 1030,
+    "y": 860,
+    "wires": [
+      [
+        "dbg-alert"
+      ]
+    ]
+  },
+  {
+    "id": "http-twilio-sms",
+    "type": "http request",
+    "z": "flow-aq-main",
+    "name": "Send Twilio SMS (Critical Only)",
+    "method": "POST",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "x": 1050,
+    "y": 900,
+    "wires": [
+      [
+        "dbg-alert"
+      ]
+    ]
+  },
+  {
+    "id": "tab-map",
+    "type": "ui_tab",
+    "name": "JAIPUR CITY MAP",
+    "icon": "map",
+    "order": 4,
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "grp-node-selector",
+    "type": "ui_group",
+    "name": "Station Selector",
+    "tab": "tab-map",
+    "order": 1,
+    "disp": true,
+    "width": "4",
+    "collapse": false
+  },
+  {
+    "id": "grp-city-map",
+    "type": "ui_group",
+    "name": "Jaipur Live AQI Map (Worldmap)",
+    "tab": "tab-map",
+    "order": 2,
+    "disp": true,
+    "width": "8",
+    "collapse": false
+  },
+  {
+    "id": "grp-compare-chart",
+    "type": "ui_group",
+    "name": "Multi-Node PM2.5 Comparison",
+    "tab": "tab-map",
+    "order": 3,
+    "disp": true,
+    "width": "12",
+    "collapse": false
+  },
+  {
+    "id": "ui-node-selector",
+    "type": "ui_dropdown",
+    "z": "flow-aq-main",
+    "name": "Select Station",
+    "label": "Active Station for Live Overview",
+    "tooltip": "Select which Jaipur station to view on Live Overview gauges",
+    "place": "Select AQ Node",
+    "group": "grp-node-selector",
+    "order": 1,
+    "width": 4,
+    "height": 1,
+    "passthru": false,
+    "multiple": false,
+    "options": [
+      {
+        "label": "AQ-001 — Jaipur Pilot (Live)",
+        "value": "AQ-001",
+        "type": "str"
+      },
+      {
+        "label": "AQ-002 — MNIT Campus (Planned)",
+        "value": "AQ-002",
+        "type": "str"
+      },
+      {
+        "label": "AQ-003 — C-Scheme (Planned)",
+        "value": "AQ-003",
+        "type": "str"
+      },
+      {
+        "label": "AQ-004 — Malviya Nagar (Planned)",
+        "value": "AQ-004",
+        "type": "str"
+      },
+      {
+        "label": "AQ-005 — Jhotwara Industrial (Planned)",
+        "value": "AQ-005",
+        "type": "str"
+      }
+    ],
+    "payload": "",
+    "topic": "select_device",
+    "x": 160,
+    "y": 1600,
+    "wires": [
+      [
+        "fn-set-selected-device"
+      ]
+    ]
+  },
+  {
+    "id": "fn-set-selected-device",
+    "type": "function",
+    "z": "flow-aq-main",
+    "name": "Set Active Station",
+    "func": "const id = String(msg.payload || 'AQ-001');\nflow.set('selectedDevice', id);\nreturn { topic: 'Station Selected', payload: `Live Overview now tracking ${id}` };",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 420,
+    "y": 1600,
+    "wires": [
+      [
+        "ui-toast-alert"
+      ]
+    ]
+  },
+  {
+    "id": "fn-multinode-router",
+    "type": "function",
+    "z": "flow-aq-main",
+    "name": "Worldmap Pin + Multi-Node PM2.5 Comparison",
+    "func": "const d = msg.payload;\nif (!d || typeof d !== 'object' || !d.device_id || d.pm25 === undefined) return null;\n\n// Jaipur station coordinates (matches docs/device-registry.csv)\nconst COORDS = {\n    'AQ-001': { lat: 26.9124, lon: 75.7873, zone: 'Residential' },\n    'AQ-002': { lat: 26.8640, lon: 75.8108, zone: 'Campus' },\n    'AQ-003': { lat: 26.9068, lon: 75.8065, zone: 'Commercial' },\n    'AQ-004': { lat: 26.8549, lon: 75.8243, zone: 'Residential' },\n    'AQ-005': { lat: 26.9482, lon: 75.7367, zone: 'Industrial' }\n};\n\nconst pos = COORDS[d.device_id] || { lat: 26.9124, lon: 75.7873, zone: 'Jaipur' };\nconst aqi = Number(d.aqi || 0);\nlet iconColor = 'darkred';\nlet category = 'Severe';\nif (aqi <= 50)       { iconColor = 'green';      category = 'Good'; }\nelse if (aqi <= 100) { iconColor = 'lightgreen'; category = 'Satisfactory'; }\nelse if (aqi <= 200) { iconColor = 'yellow';     category = 'Moderately Polluted'; }\nelse if (aqi <= 300) { iconColor = 'orange';     category = 'Poor'; }\nelse if (aqi <= 400) { iconColor = 'red';        category = 'Very Poor'; }\n\nconst mapPin = {\n    payload: {\n        name: d.device_id,\n        lat: pos.lat,\n        lon: pos.lon,\n        icon: 'fa-cloud',\n        iconColor,\n        layer: 'Jaipur AQI Stations',\n        popup: `<b>${d.device_id}</b> (${d.location || pos.zone})<br>AQI: <b>${aqi}</b> (${category})<br>PM2.5: ${d.pm25} µg/m³ | PM10: ${d.pm10} µg/m³<br>CO2: ${d.co2} ppm | Temp: ${d.temp}°C`\n    }\n};\n\nconst comparePoint = {\n    topic: d.device_id,\n    payload: Number(d.pm25)\n};\n\nreturn [mapPin, comparePoint];",
+    "outputs": 2,
+    "noerr": 0,
+    "x": 640,
+    "y": 1680,
+    "wires": [
+      [
+        "worldmap-jaipur"
+      ],
+      [
+        "ui-chart-compare-pm25"
+      ]
+    ]
+  },
+  {
+    "id": "worldmap-jaipur",
+    "type": "worldmap",
+    "z": "flow-aq-main",
+    "name": "Jaipur City Worldmap",
+    "lat": "26.9124",
+    "lon": "75.7873",
+    "zoom": "12",
+    "layer": "OSMG",
+    "cluster": "",
+    "maxage": "3600",
+    "usermenu": "show",
+    "layers": "show",
+    "panit": "false",
+    "panlock": "false",
+    "zoomlock": "false",
+    "hiderightclick": "false",
+    "coords": "none",
+    "showgrid": "false",
+    "allowFileDrop": "false",
+    "path": "/worldmap",
+    "x": 960,
+    "y": 1660,
+    "wires": []
+  },
+  {
+    "id": "ui-map-embed",
+    "type": "ui_template",
+    "z": "flow-aq-main",
+    "group": "grp-city-map",
+    "name": "Embedded Jaipur Worldmap",
+    "order": 1,
+    "width": 8,
+    "height": 8,
+    "format": "<iframe src=\"/worldmap\" style=\"width:100%;height:380px;border:none;border-radius:8px;\"></iframe>",
+    "storeOutMessages": false,
+    "fwdInMessages": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "x": 970,
+    "y": 1740,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui-chart-compare-pm25",
+    "type": "ui_chart",
+    "z": "flow-aq-main",
+    "name": "Multi-Node PM2.5 Comparison",
+    "group": "grp-compare-chart",
+    "order": 1,
+    "width": 12,
+    "height": 6,
+    "label": "Side-by-Side Station PM2.5 Comparison (µg/m³)",
+    "chartType": "line",
+    "legend": "true",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "Waiting for Data...",
+    "dot": false,
+    "ymin": "0",
+    "ymax": "",
+    "removeOlder": "24",
+    "removeOlderPoints": "2000",
+    "removeOlderUnit": "3600",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#f97316",
+      "#38bdf8",
+      "#22c55e",
+      "#a855f7",
+      "#ef4444"
+    ],
+    "outputs": 1,
+    "x": 980,
+    "y": 1700,
+    "wires": [
+      []
+    ]
+  }
+]

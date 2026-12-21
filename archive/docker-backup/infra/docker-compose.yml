@@ -1,0 +1,78 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: aq-mosquitto
+    restart: unless-stopped
+    ports:
+      - "8883:8883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/acl.conf:/mosquitto/config/acl.conf:ro
+      - ./mosquitto/passwd:/mosquitto/config/passwd:ro
+      - ./mosquitto/certs:/mosquitto/certs:ro
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+    networks:
+      - aq-net
+
+  influxdb:
+    image: influxdb:2.7
+    container_name: aq-influxdb
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=${INFLUX_ADMIN_USER:-admin}
+      - DOCKER_INFLUXDB_INIT_PASSWORD=${INFLUX_ADMIN_PASSWORD:-changeme12345}
+      - DOCKER_INFLUXDB_INIT_ORG=${INFLUX_ORG:-airquality}
+      - DOCKER_INFLUXDB_INIT_BUCKET=${INFLUX_BUCKET:-raw_5s}
+      - DOCKER_INFLUXDB_INIT_RETENTION=30d
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=${INFLUX_TOKEN:-aq-dev-super-secret-token}
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+      - influxdb_config:/etc/influxdb2
+    networks:
+      - aq-net
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: aq-backend
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+      - influxdb
+    ports:
+      - "${PORT:-4000}:4000"
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - MQTT_BROKER_URL=mqtts://mosquitto:8883
+      - MQTT_USERNAME=${MQTT_USERNAME:-svc-backend}
+      - MQTT_PASSWORD=${MQTT_PASSWORD:-change_backend_mqtt_pass}
+      - MQTT_CA_CERT_PATH=/app/certs/ca.crt
+      - MQTT_REJECT_UNAUTHORIZED=true
+      - INFLUX_URL=http://influxdb:8086
+      - INFLUX_TOKEN=${INFLUX_TOKEN:-aq-dev-super-secret-token}
+      - INFLUX_ORG=${INFLUX_ORG:-airquality}
+      - INFLUX_BUCKET=${INFLUX_BUCKET:-raw_5s}
+      - FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID:-}
+      - FIREBASE_CLIENT_EMAIL=${FIREBASE_CLIENT_EMAIL:-}
+      - FIREBASE_PRIVATE_KEY=${FIREBASE_PRIVATE_KEY:-}
+      - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:3000}
+    volumes:
+      - ./mosquitto/certs/ca.crt:/app/certs/ca.crt:ro
+    networks:
+      - aq-net
+
+volumes:
+  mosquitto_data:
+  mosquitto_log:
+  influxdb_data:
+  influxdb_config:
+
+networks:
+  aq-net:
+    driver: bridge

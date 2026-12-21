@@ -1,0 +1,30 @@
+{
+  "name": "iot-air-quality-backend",
+  "version": "1.0.0",
+  "description": "Node.js + TypeScript MQTT Ingestion, CPCB AQI, InfluxDB, Alert Engine & Socket.IO Backend",
+  "main": "server.js",
+  "scripts": {
+    "build": "node ./node_modules/typescript/bin/tsc",
+    "start": "node server.js",
+    "dev": "node ./node_modules/tsx/dist/cli.mjs watch src/index.ts",
+    "test": "node ./node_modules/typescript/bin/tsc && node --test dist/__tests__/pipeline.test.js"
+  },
+  "dependencies": {
+    "@influxdata/influxdb-client": "^1.35.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "firebase-admin": "^13.0.2",
+    "helmet": "^8.0.0",
+    "mqtt": "^5.10.3",
+    "socket.io": "^4.8.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

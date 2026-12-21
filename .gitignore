@@ -1,0 +1,25 @@
+# PlatformIO
+.pio/
+.vscode/ipch/
+
+# Firmware Secrets (never commit credentials)
+firmware/include/secrets.h
+
+# Backend, Node-RED & Infra Secrets / Build Artifacts
+node_modules/
+backend/dist/
+backend/.env
+nodered/.config.*.json
+nodered/.config.*.json.backup
+nodered/flows_cred.json
+nodered/.sessions.json
+nodered/lib/
+infra/mosquitto/passwd
+infra/mosquitto/certs/*.key
+infra/mosquitto/certs/*.crt
+infra/mosquitto/certs/*.csr
+infra/mosquitto/certs/*.srl
+
+# OS / Editor
+.DS_Store
+Thumbs.db

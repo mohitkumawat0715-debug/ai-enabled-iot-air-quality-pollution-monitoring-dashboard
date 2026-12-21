@@ -1,0 +1,6 @@
+device_id,location,latitude,longitude,zone_type,status,install_date,mqtt_data_topic
+AQ-001,Jaipur (Pilot Station),26.912400,75.787300,Residential,Live,2026-12-19,aqi/devices/AQ-001/data
+AQ-002,MNIT Campus Jaipur,26.864000,75.810800,Campus,Planned,TBD,aqi/devices/AQ-002/data
+AQ-003,C-Scheme Jaipur,26.906800,75.806500,Commercial,Planned,TBD,aqi/devices/AQ-003/data
+AQ-004,Malviya Nagar Jaipur,26.854900,75.824300,Residential,Planned,TBD,aqi/devices/AQ-004/data
+AQ-005,Jhotwara Industrial Area,26.948200,75.736700,Industrial,Planned,TBD,aqi/devices/AQ-005/data

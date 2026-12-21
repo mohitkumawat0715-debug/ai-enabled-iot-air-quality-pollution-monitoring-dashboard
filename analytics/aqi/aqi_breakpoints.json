@@ -1,0 +1,86 @@
+{
+  "standard": "CPCB NAQI (India)",
+  "reference": "docs/architecture.md",
+  "pollutants": {
+    "pm25": {
+      "unit": "ug/m3",
+      "averaging": "24h",
+      "breakpoints": [
+        { "bpLo": 0.0,   "bpHi": 30.0,  "iLo": 0,   "iHi": 50 },
+        { "bpLo": 30.0,  "bpHi": 60.0,  "iLo": 51,  "iHi": 100 },
+        { "bpLo": 60.0,  "bpHi": 90.0,  "iLo": 101, "iHi": 200 },
+        { "bpLo": 90.0,  "bpHi": 120.0, "iLo": 201, "iHi": 300 },
+        { "bpLo": 120.0, "bpHi": 250.0, "iLo": 301, "iHi": 400 },
+        { "bpLo": 250.0, "bpHi": 500.0, "iLo": 401, "iHi": 500 }
+      ]
+    },
+    "pm10": {
+      "unit": "ug/m3",
+      "averaging": "24h",
+      "breakpoints": [
+        { "bpLo": 0.0,   "bpHi": 50.0,  "iLo": 0,   "iHi": 50 },
+        { "bpLo": 50.0,  "bpHi": 100.0, "iLo": 51,  "iHi": 100 },
+        { "bpLo": 100.0, "bpHi": 250.0, "iLo": 101, "iHi": 200 },
+        { "bpLo": 250.0, "bpHi": 350.0, "iLo": 201, "iHi": 300 },
+        { "bpLo": 350.0, "bpHi": 430.0, "iLo": 301, "iHi": 400 },
+        { "bpLo": 430.0, "bpHi": 600.0, "iLo": 401, "iHi": 500 }
+      ]
+    },
+    "co": {
+      "unit": "mg/m3",
+      "averaging": "8h",
+      "breakpoints": [
+        { "bpLo": 0.0,  "bpHi": 1.0,  "iLo": 0,   "iHi": 50 },
+        { "bpLo": 1.0,  "bpHi": 2.0,  "iLo": 51,  "iHi": 100 },
+        { "bpLo": 2.0,  "bpHi": 10.0, "iLo": 101, "iHi": 200 },
+        { "bpLo": 10.0, "bpHi": 17.0, "iLo": 201, "iHi": 300 },
+        { "bpLo": 17.0, "bpHi": 34.0, "iLo": 301, "iHi": 400 },
+        { "bpLo": 34.0, "bpHi": 50.0, "iLo": 401, "iHi": 500 }
+      ]
+    }
+  },
+  "categories": [
+    {
+      "min": 0,
+      "max": 50,
+      "category": "Good",
+      "color": "#00B050",
+      "health_impact": "Minimal impact — air quality is satisfactory."
+    },
+    {
+      "min": 51,
+      "max": 100,
+      "category": "Satisfactory",
+      "color": "#92D050",
+      "health_impact": "Minor breathing discomfort to sensitive people."
+    },
+    {
+      "min": 101,
+      "max": 200,
+      "category": "Moderately Polluted",
+      "color": "#FFFF00",
+      "health_impact": "Breathing discomfort to people with lungs, asthma, and heart diseases."
+    },
+    {
+      "min": 201,
+      "max": 300,
+      "category": "Poor",
+      "color": "#FF9900",
+      "health_impact": "Breathing discomfort to most people on prolonged exposure."
+    },
+    {
+      "min": 301,
+      "max": 400,
+      "category": "Very Poor",
+      "color": "#FF0000",
+      "health_impact": "Respiratory illness on prolonged exposure."
+    },
+    {
+      "min": 401,
+      "max": 500,
+      "category": "Severe",
+      "color": "#C00000",
+      "health_impact": "Affects healthy people and seriously impacts those with existing diseases."
+    }
+  ]
+}

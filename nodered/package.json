@@ -1,0 +1,16 @@
+{
+  "name": "iot-air-quality-nodered",
+  "version": "1.0.0",
+  "description": "NPM-only Node-RED Dashboard for AQ-001 & Multi-Node Jaipur Air Quality Network (No Docker Required)",
+  "private": true,
+  "scripts": {
+    "start": "node ./node_modules/node-red/red.js --userDir . --flowFile flows.json",
+    "start:multi": "node ./node_modules/node-red/red.js --userDir . --flowFile flows-multi-node.json"
+  },
+  "dependencies": {
+    "node-red": "^4.0.8",
+    "node-red-contrib-web-worldmap": "^4.8.4",
+    "node-red-dashboard": "^3.6.5",
+    "node-red-node-email": "^3.0.3"
+  }
+}
